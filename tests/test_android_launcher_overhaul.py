@@ -651,6 +651,16 @@ class LauncherOverhaulTests(unittest.TestCase):
         self.assertIn("pub button_scale_dragging: bool,", touch_ui)
         self.assertIn("ACTIVE_SLIDER_DRAG", launcher_pages)
 
+    def test_nighty_shell_flushes_glyph_uploads(self):
+        launcher_pages = (
+            ROOT / "crates/apex-client/src/android/launcher_pages.rs"
+        ).read_text(encoding="utf-8")
+        shell = launcher_pages.split("fn draw_nighty_shell(")[1].split(
+            "\n    fn draw_nighty_play_page("
+        )[0]
+        self.assertIn("ui.finish();", shell)
+        self.assertLess(shell.index("ui.finish();"), shell.index("if !r.render("))
+
 
 if __name__ == "__main__":
 

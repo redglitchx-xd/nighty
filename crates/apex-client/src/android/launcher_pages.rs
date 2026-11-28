@@ -8022,6 +8022,8 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             self.draw_nighty_exit(&mut ui, w, h);
         }
 
+        ui.finish();
+
         if !r.render(&game::loading_frame(&b))? && !b.patches.is_empty() {
             apex_client::ui_theme::reset_atlas();
         }

@@ -159,6 +159,9 @@ jobs:
             printf '```\n'
           } >> release_notes.md
 
+          if gh release view vNighty-Launcher-Rebuild >/dev/null 2>&1; then
+            gh release delete vNighty-Launcher-Rebuild --yes --cleanup-tag
+          fi
           gh release create vNighty-Launcher-Rebuild dist/nighty-arm64.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" \
             --title "Nighty Alpha · Launcher Rebuild" \
