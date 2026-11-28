@@ -119,23 +119,22 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cat << 'EOF' > release_notes.md
-          ### [>] Nighty Alpha · Launcher Rebuild
+          ### [>] Nighty · Rust Edition
 
-          This build replaces the visible launcher shell with a new layout: a quiet navigation rail, a focused Play card, real catalog and settings panels, and a single active accent instead of stacked decorative effects.
+          This build combines Nighty's Material-style cards and one-tap navigation with the launcher-style sidebar, tabs and session rows: a left rail, a Play hero with quick setup cards, kind tabs for add-ons, install buttons in every catalog row, and a compact settings grid.
 
-          Nighty Alpha is an unofficial ARM64 client for Minecraft Java Edition 26.3.
+          Nighty is an unofficial ARM64 client for Minecraft Java Edition 26.3, built with the Rust engine. There is no Java runtime in the app.
           The game engine, secure storage, Android document access, and launch pipeline are unchanged.
 
           #### Credits:
           - **Android Edition:** Actively ported, optimized, and maintained for ARM64 mobile devices by **RedGlitchX** ([@tubers9999](https://github.com/tubers9999)).
           - Upstream attribution is preserved in `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
-          #### Alpha features:
-          - [+] Rebuilt Launcher: navigation rail, Play card, catalog/browse views, skins/account panel, compact settings grid, and a live status strip.
-          - [+] Quiet Visual System: flat surfaces, hairline borders, measured type, restrained motion, and one active accent; no legacy launcher branding in the visible shell.
-          - [+] Nighty Purple Liquid Glass: deeper violet accents, translucent layered panels, the new Nighty logo, and theme choices saved on the device.
-          - [+] Fixed Built-in Mod Set: exactly four built-in mods (Minimap, Zoom, Recipes, SmartF3). External .hmod/.hnmod mods are disabled on Android.
-          - [+] Add-on Support Kept: resource packs, shader packs, and data packs still install from files and the catalog.
+          #### Features:
+          - [+] Combined Launcher UI: left navigation rail, top kind tabs, Play hero with quick setup cards, catalog install buttons, skins/account panel, compact settings grid, and a live status strip.
+          - [+] Rust Edition: the visible app name is Nighty and the shell marks the Rust engine; no Java runtime is added.
+          - [+] Download Catalog: mods, data packs, resource packs, and shader packs can be searched and installed from the catalog. Nighty warns that mods and data packs copied from outside the launcher will not work.
+          - [+] Add-on Support Kept: resource packs, shader packs, and data packs still install from files and the catalog; Nighty List and Modrinth sources stay available where supported.
           - [+] Background Audio Off by Default: launcher BGM no longer starts on its own and remembers the muted choice.
           - [+] Resizable Touch Controls: control sizes can be changed in Settings and stay clamped in the HUD editor.
           - [+] Visual PvP Hitmarker: accent-coloured crosshair feedback on landed hits, following the active Nighty theme.
@@ -164,5 +163,5 @@ jobs:
           fi
           gh release create vNighty-Launcher-Rebuild dist/nighty-arm64.apk dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" \
-            --title "Nighty Alpha · Launcher Rebuild" \
+            --title "Nighty · Rust Edition" \
             --notes-file release_notes.md

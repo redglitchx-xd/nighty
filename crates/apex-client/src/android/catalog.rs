@@ -12,13 +12,9 @@ use std::{
     time::Duration,
 };
 
-pub fn source_only_mod(project: &Project) -> bool {
-    matches!(project.kind, Kind::Mod | Kind::Modpack)
-}
-
 fn source_label(source: browser::SourceId) -> &'static str {
     if source == browser::SourceId::Apex {
-        "Nighty Alpha"
+        "Nighty"
     } else {
         source.label()
     }
@@ -1575,12 +1571,6 @@ impl Catalog {
         if !self.page.is_catalog() {
             return;
         }
-        if self.page == Page::Mods && self.query.trim().starts_with("https://") {
-            self.searches.cancel_interest();
-            self.results.clear();
-            self.status = "External .hmod imports are disabled in Nighty Alpha; only the four built-in Nighty mods are available.".into();
-            return;
-        }
         self.scroll = 0.0;
         let source = match self.page {
             Page::Packs => browser::SourceId::Modrinth,
@@ -1607,7 +1597,7 @@ impl Catalog {
             "No Nighty shader packs match this search. Try another query or import a .hshader."
                 .into()
         } else if self.page == Page::Mods {
-            "External mods are disabled in Nighty Alpha; use the four built-in Nighty mods.".into()
+            format!("{} mods found - select Install to download", items.len())
         } else if self.page == Page::Datapacks {
             format!(
                 "{} Data packs found - select Install to download",
@@ -1654,17 +1644,15 @@ impl Catalog {
         });
     }
     pub fn import_native(&mut self, _home: &Path) {
-        self.status = "External .hmod imports are disabled in Nighty Alpha; only the four built-in Nighty mods are available.".into();
+        self.status =
+            "Use the Nighty catalog to download supported mods. Imported mod files will not work."
+                .into();
     }
     pub fn install(&mut self, home: &Path, index: usize) {
         let Some(project) = self.results.get(index).cloned() else {
             return;
         };
 
-        if source_only_mod(&project) {
-            self.status = "External mods are disabled in Nighty Alpha; only the four built-in Nighty mods are available.".into();
-            return;
-        }
         if self.busy() || self.download_label(&project).is_some() {
             return;
         }

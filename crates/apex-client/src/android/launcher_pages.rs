@@ -81,7 +81,7 @@ fn my3_muted() -> u32 {
 #[inline]
 fn source_label(source: crate::browser::SourceId) -> &'static str {
     if source == crate::browser::SourceId::Apex {
-        "Nighty Alpha"
+        "Nighty"
     } else {
         source.label()
     }
@@ -1355,7 +1355,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
 
         // ---- Top Header Bar (brand lockup ... account pill) ----
         ui.apex_logo(18.0, 12.0, 28.0);
-        ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "Nighty Alpha");
+        ui.text(Face::SemiBold, 16.0, 54.0, 10.0, my3_text(), "Nighty");
         let account_name = self
             .login
             .profile
@@ -1723,7 +1723,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
                     content_x + 22.0,
                     card_y + 84.0,
                     my3_text(),
-                    "Nighty Alpha",
+                    "Nighty",
                 );
                 let notice = "A native Rust launcher for Minecraft 26.3 on Android: responsive touch controls, local profiles, and add-on support. Game files download during setup from official sources.";
                 let mut line_y = card_y + 108.0;
@@ -2348,7 +2348,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
                 x + 22.0,
                 y + 24.0,
                 my3_text(),
-                "Exit Nighty Alpha?",
+                "Exit Nighty?",
             );
             let bw = (width - 52.0) * 0.5;
             button(
@@ -5979,7 +5979,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
                 let account_btn = if signed_in { "Manage" } else { "Sign in" };
                 let allow_motion = !apex_client::ui_theme::motion::reduced_motion();
                 let privacy_text = [
-                    "Nighty Alpha is unofficial and not affiliated with Mojang, Microsoft, Starling, or Zalith.",
+                    "Nighty is unofficial and not affiliated with Mojang, Microsoft, Starling, or Zalith.",
                     "No Mojang game files are bundled; Minecraft files download during setup from official sources.",
                     "Settings, logs and reports stay in local app storage unless you export them.",
                     "Add-ons come only from the catalog source you select; review each project before installing.",
@@ -6646,7 +6646,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             Some(Action::WorldFiles) => {
                 let id = crate::document_store::folder_id(self.catalog.config.profile, "worlds");
                 self.catalog.status = if crate::platform::open_documents(&id) {
-                    "In Android Files, select a complete world folder, then Copy to a folder you choose. Keep Nighty Alpha installed until your worlds are copied."
+                    "In Android Files, select a complete world folder, then Copy to a folder you choose. Keep Nighty installed until your worlds are copied."
                 } else { "Open the Nighty documents folder > Worlds. Copy complete world folders while the game is closed." }.into();
             }
             Some(Action::WorkerLimit) => self.open_chooser(chooser::Kind::WorkerLimit),
@@ -7718,6 +7718,135 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
         );
     }
 
+    fn nighty_pill(ui: &mut Ui<'_>, rect: [f32; 4], label: &str, active: bool) {
+        let [x, y, w, h] = rect;
+        let th = apex_client::ui_theme::active_theme();
+        let fill = if active {
+            color::with_alpha(th.accent, Self::nighty_alpha(210))
+        } else {
+            color::with_alpha(th.accent, Self::nighty_alpha(34))
+        };
+        ui.rounded(x, y, w, h, (h * 0.5).clamp(6.0, 12.0), fill);
+        if !active {
+            ui.border(x, y, w, h, (h * 0.5).clamp(6.0, 12.0), color::with_alpha(th.border, Self::nighty_alpha(190)));
+        }
+        let size = 10.0;
+        let fitted = ui.fit_text(Face::Medium, size, label, (w - 10.0).max(8.0));
+        let tw = ui.measure(Face::Medium, size, &fitted);
+        ui.text(
+            Face::Medium,
+            size,
+            x + ((w - tw) * 0.5).max(5.0),
+            y + (h - size * 1.35) * 0.5,
+            if active { th.on_accent } else { th.accent },
+            &fitted,
+        );
+    }
+
+    fn nighty_tab(
+        ui: &mut Ui<'_>,
+        targets: &mut Vec<([f32; 4], Action)>,
+        rect: [f32; 4],
+        label: &str,
+        action: Action,
+        selected: bool,
+    ) {
+        let [x, y, w, h] = rect;
+        let th = apex_client::ui_theme::active_theme();
+        if selected {
+            ui.rounded(x, y, w, h, 10.0, color::with_alpha(th.accent, Self::nighty_alpha(38)));
+        }
+        ui.text(
+            Face::Medium,
+            12.0,
+            x + 10.0,
+            y + (h - 17.0) * 0.5,
+            if selected { th.accent } else { th.text_muted },
+            &ui.fit_text(Face::Medium, 12.0, label, (w - 20.0).max(10.0)),
+        );
+        if selected {
+            ui.fill(x + 8.0, y + h - 3.0, (w - 16.0).max(1.0), 2.0, th.accent);
+        }
+        if let Some(c) = ui.clip_rect(rect) {
+            targets.push((c, action));
+        }
+    }
+
+    fn nighty_quick_card(
+        ui: &mut Ui<'_>,
+        targets: &mut Vec<([f32; 4], Action)>,
+        rect: [f32; 4],
+        icon: Icon,
+        label: &str,
+        detail: &str,
+        action: Action,
+        compact: bool,
+    ) {
+        let [x, y, w, h] = rect;
+        let th = apex_client::ui_theme::active_theme();
+        ui.rounded(x, y, w, h, 14.0, color::with_alpha(th.surface_dim, Self::nighty_alpha(255)));
+        ui.border(x, y, w, h, 14.0, color::with_alpha(th.border, Self::nighty_alpha(190)));
+        if compact {
+            ui.icon(icon, x + 8.0, y + 8.0, 16.0, th.accent);
+            ui.text(
+                Face::Medium,
+                10.5,
+                x + 28.0,
+                y + 7.0,
+                th.text_primary,
+                &ui.fit_text(Face::Medium, 10.5, label, (w - 34.0).max(8.0)),
+            );
+            ui.text(
+                Face::Regular,
+                9.5,
+                x + 28.0,
+                y + 22.0,
+                th.text_muted,
+                &ui.fit_text(Face::Regular, 9.5, detail, (w - 34.0).max(8.0)),
+            );
+        } else {
+            ui.icon(icon, x + 12.0, y + 12.0, 20.0, th.accent);
+            ui.text(
+                Face::Medium,
+                12.0,
+                x + 40.0,
+                y + 11.0,
+                th.text_primary,
+                &ui.fit_text(Face::Medium, 12.0, label, (w - 50.0).max(10.0)),
+            );
+            ui.text(
+                Face::Regular,
+                10.0,
+                x + 40.0,
+                y + 30.0,
+                th.text_muted,
+                &ui.fit_text(Face::Regular, 10.0, detail, (w - 50.0).max(10.0)),
+            );
+        }
+        if let Some(c) = ui.clip_rect(rect) {
+            targets.push((c, action));
+        }
+    }
+
+    fn nighty_warning(ui: &mut Ui<'_>, rect: [f32; 4], message: &str) {
+        let [x, y, w, h] = rect;
+        let th = apex_client::ui_theme::active_theme();
+        ui.rounded(x, y, w, h, 12.0, color::with_alpha(th.accent, Self::nighty_alpha(22)));
+        ui.border(x, y, w, h, 12.0, color::with_alpha(th.accent, Self::nighty_alpha(150)));
+        ui.fill(x + 10.0, y + 9.0, 2.0, (h - 18.0).max(1.0), th.accent);
+        let lines = wrap_text_lines(ui, Face::Regular, 10.5, message, (w - 36.0).max(40.0));
+        for (i, line) in lines.iter().take(2).enumerate() {
+            ui.text(
+                Face::Regular,
+                10.5,
+                x + 20.0,
+                y + 8.0 + i as f32 * 13.0,
+                th.text_primary,
+                &ui.fit_text(Face::Regular, 10.5, line, (w - 36.0).max(40.0)),
+            );
+        }
+    }
+
     fn nighty_button(
         ui: &mut Ui<'_>,
         targets: &mut Vec<([f32; 4], Action)>,
@@ -7775,21 +7904,39 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             );
             ui.fill(x, y + 7.0, 3.0, h - 14.0, th.accent);
         }
-        ui.icon(
-            icon,
-            x + 11.0,
-            y + (h - 20.0) * 0.5,
-            20.0,
-            if selected { th.accent } else { th.text_muted },
-        );
-        ui.text(
-            Face::Medium,
-            13.0,
-            x + 40.0,
-            y + (h - 19.0) * 0.5,
-            if selected { th.text_primary } else { th.text_muted },
-            &ui.fit_text(Face::Medium, 13.0, label, (w - 48.0).max(12.0)),
-        );
+        if w < 96.0 {
+            ui.icon(
+                icon,
+                x + (w - 18.0) * 0.5,
+                y + 4.0,
+                18.0,
+                if selected { th.accent } else { th.text_muted },
+            );
+            ui.text(
+                Face::Medium,
+                9.0,
+                x + 3.0,
+                y + h - 15.0,
+                if selected { th.text_primary } else { th.text_muted },
+                &ui.fit_text(Face::Medium, 9.0, label, (w - 6.0).max(8.0)),
+            );
+        } else {
+            ui.icon(
+                icon,
+                x + 11.0,
+                y + (h - 20.0) * 0.5,
+                20.0,
+                if selected { th.accent } else { th.text_muted },
+            );
+            ui.text(
+                Face::Medium,
+                13.0,
+                x + 40.0,
+                y + (h - 19.0) * 0.5,
+                if selected { th.text_primary } else { th.text_muted },
+                &ui.fit_text(Face::Medium, 13.0, label, (w - 48.0).max(12.0)),
+            );
+        }
         if let Some(c) = ui.clip_rect(rect) {
             targets.push((c, action));
         }
@@ -7926,21 +8073,31 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
         let content_w = (w - content_x - 14.0).max(140.0);
 
         let th = apex_client::ui_theme::active_theme();
-        ui.text(
-            Face::SemiBold,
-            20.0,
+        ui.rounded(
             content_x,
-            12.0,
-            th.text_primary,
-            "Nighty Alpha",
+            8.0,
+            42.0,
+            42.0,
+            13.0,
+            color::with_alpha(th.accent, Self::nighty_alpha(220)),
+        );
+        ui.text(Face::SemiBold, 22.0, content_x + 13.0, 17.0, th.on_accent, "N");
+        let title_x = content_x + 52.0;
+        ui.text(Face::SemiBold, 20.0, title_x, 8.0, th.text_primary, "Nighty");
+        let name_w = ui.measure(Face::SemiBold, 20.0, "Nighty");
+        Self::nighty_pill(
+            &mut ui,
+            [title_x + name_w + 8.0, 9.0, 104.0, 20.0],
+            "RUST EDITION",
+            false,
         );
         ui.text(
             Face::Regular,
-            11.5,
-            content_x,
-            39.0,
+            11.0,
+            title_x,
+            36.0,
             th.text_muted,
-            "Unofficial local Minecraft launcher",
+            "Unofficial local Minecraft launcher · no Java runtime",
         );
         if w > 560.0 {
             let account = Self::nighty_clean(&self.catalog.config.name);
@@ -7960,13 +8117,14 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
         let nav = [
             (Page::Play, Icon::Play),
             (Page::Mods, Icon::Mods),
+            (Page::Datapacks, Icon::FileText),
             (Page::Packs, Icon::Packs),
             (Page::Shaders, Icon::Shaders),
             (Page::Installed, Icon::Installed),
             (Page::Skins, Icon::Gamepad),
             (Page::Settings, Icon::Settings),
         ];
-        let row_h = ((h - 110.0) / nav.len() as f32).clamp(36.0, 52.0);
+        let row_h = ((h - 110.0) / nav.len() as f32).clamp(30.0, 48.0);
         for (i, (page, icon)) in nav.iter().enumerate() {
             Self::nighty_nav(
                 &mut ui,
@@ -8052,34 +8210,46 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
         let stage = Self::nighty_clean(install.stage.label());
         drop(install);
 
-        let stacked = w < 520.0;
-        let (hero_w, side_w, side_y, side_h) = if stacked {
-            (w, w, y + h * 0.56 + 10.0, h * 0.44 - 10.0)
-        } else {
-            (w * 0.62 - 6.0, w * 0.38 - 6.0, y, h)
-        };
-        let hero_rect = [x, y, hero_w, if stacked { h * 0.56 } else { h }];
-        Self::nighty_panel(ui, hero_rect, true);
-
-        ui.text(
-            Face::SemiBold,
-            21.0,
-            x + 20.0,
-            y + 18.0,
-            th.text_primary,
-            "Minecraft 26.3",
+        ui.text(Face::SemiBold, 19.0, x, y, th.text_primary, "Play");
+        Self::nighty_pill(
+            ui,
+            [x + w - 118.0, y - 2.0, 118.0, 24.0],
+            "26.3 JAVA EDITION",
+            false,
         );
+        let body_y = y + 36.0;
+        let body_h = (y + h - body_y).max(60.0);
+        let stacked = w < 560.0 || h < 290.0;
+
+        let hero_rect = if stacked {
+            [x, body_y, w, body_h * 0.58]
+        } else {
+            [x, body_y, w * 0.62 - 6.0, body_h]
+        };
+        let side_rect = if stacked {
+            [x, hero_rect[1] + hero_rect[3] + 10.0, w, body_h - hero_rect[3] - 10.0]
+        } else {
+            [x + hero_rect[2] + 12.0, body_y, w - hero_rect[2] - 12.0, body_h]
+        };
+        Self::nighty_panel(ui, hero_rect, true);
+        let hx = hero_rect[0];
+        let hy = hero_rect[1];
+        let hw = hero_rect[2];
+        let hh = hero_rect[3];
+
+        ui.text(Face::SemiBold, 22.0, hx + 20.0, hy + 18.0, th.text_primary, "Minecraft 26.3");
         ui.text(
             Face::Regular,
-            12.5,
-            x + 20.0,
-            y + 46.0,
+            12.0,
+            hx + 20.0,
+            hy + 46.0,
             th.text_muted,
             "Java Edition · prepared locally",
         );
+        Self::nighty_pill(ui, [hx + 20.0, hy + 68.0, 88.0, 22.0], "RUST ENGINE", false);
 
-        let orb_x = x + hero_w - 74.0;
-        let orb_y = y + 22.0;
+        let orb_x = hx + hw - 74.0;
+        let orb_y = hy + 20.0;
         ui.rounded(
             orb_x,
             orb_y,
@@ -8088,33 +8258,26 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             16.0,
             color::with_alpha(th.accent, Self::nighty_alpha(42)),
         );
-        ui.rounded(
-            orb_x + 13.0,
-            orb_y + 13.0,
-            26.0,
-            26.0,
-            8.0,
-            th.accent,
-        );
+        ui.rounded(orb_x + 13.0, orb_y + 13.0, 26.0, 26.0, 8.0, th.accent);
         ui.fill(orb_x + 23.0, orb_y + 23.0, 6.0, 6.0, th.on_accent);
 
-        let button_y = y + hero_rect[3] - 92.0;
-        let button_w = (hero_w - 40.0).min(260.0);
+        let button_y = hy + hh - 62.0;
+        let button_w = (hw - 40.0).min(260.0);
         if installed {
             Self::nighty_button(
                 ui,
                 &mut self.targets,
-                [x + 20.0, button_y, button_w, 48.0],
+                [hx + 20.0, button_y, button_w, 46.0],
                 "Play",
                 Action::Play,
                 true,
             );
-            let controls_w = hero_w - button_w - 44.0;
+            let controls_w = hw - button_w - 44.0;
             if controls_w > 64.0 {
                 Self::nighty_button(
                     ui,
                     &mut self.targets,
-                    [x + 24.0 + button_w, button_y, controls_w, 48.0],
+                    [hx + 24.0 + button_w, button_y, controls_w, 46.0],
                     "Controls",
                     Action::OpenControlEditor,
                     false,
@@ -8124,7 +8287,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             Self::nighty_button(
                 ui,
                 &mut self.targets,
-                [x + 20.0, button_y, button_w * 0.55, 48.0],
+                [hx + 20.0, button_y, button_w * 0.55, 46.0],
                 if self.install_paused.load(Ordering::Relaxed) {
                     "Resume"
                 } else {
@@ -8136,95 +8299,109 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             Self::nighty_button(
                 ui,
                 &mut self.targets,
-                [x + 26.0 + button_w * 0.55, button_y, button_w * 0.45, 48.0],
+                [hx + 26.0 + button_w * 0.55, button_y, button_w * 0.45, 46.0],
                 "Cancel",
                 Action::CancelInstall,
                 false,
             );
             ui.rounded(
-                x + 20.0,
-                y + hero_rect[3] - 124.0,
-                hero_w - 40.0,
+                hx + 20.0,
+                hy + hh - 92.0,
+                hw - 40.0,
                 6.0,
                 3.0,
                 color::with_alpha(th.surface_bright, Self::nighty_alpha(255)),
             );
             ui.rounded(
-                x + 20.0,
-                y + hero_rect[3] - 124.0,
-                (hero_w - 40.0) * progress.clamp(0.0, 1.0),
+                hx + 20.0,
+                hy + hh - 92.0,
+                (hw - 40.0) * progress.clamp(0.0, 1.0),
                 6.0,
                 3.0,
                 th.accent,
             );
-            ui.text(
-                Face::Regular,
-                11.0,
-                x + 20.0,
-                y + hero_rect[3] - 146.0,
-                th.text_muted,
-                &stage,
-            );
+            ui.text(Face::Regular, 11.0, hx + 20.0, hy + hh - 112.0, th.text_muted, &stage);
         } else {
             Self::nighty_button(
                 ui,
                 &mut self.targets,
-                [x + 20.0, button_y, button_w, 48.0],
+                [hx + 20.0, button_y, button_w, 46.0],
                 "Install game",
                 Action::Play,
                 true,
             );
         }
 
-        let sx = if stacked { x } else { x + w - side_w };
-        let side_rect = [sx, side_y, side_w, side_h];
+        let sx = side_rect[0];
+        let sy = side_rect[1];
+        let sw = side_rect[2];
+        let sh = side_rect[3];
         Self::nighty_panel(ui, side_rect, false);
+        ui.text(Face::SemiBold, 15.0, sx + 16.0, sy + 12.0, th.text_primary, "Quick setup");
         ui.text(
-            Face::SemiBold,
-            15.0,
-            sx + 18.0,
-            side_y + 14.0,
-            th.text_primary,
-            "Session",
+            Face::Regular,
+            10.0,
+            sx + 16.0,
+            sy + 31.0,
+            th.text_muted,
+            "Download here · outside files are not supported",
         );
-        let player = Self::nighty_clean(&self.catalog.config.name);
-        let resolution = format!("{}%", self.catalog.config.render_scale.percent());
-        let rows = [
-            ("Player", player.as_str()),
-            ("Renderer", self.catalog.config.renderer.label()),
-            ("Resolution", resolution.as_str()),
-            ("Profile", "Local"),
+        let quick = [
+            (Icon::Mods, "Mods", "Port & download", Action::Page(Page::Mods)),
+            (Icon::FileText, "Data packs", "World logic", Action::Page(Page::Datapacks)),
+            (Icon::Packs, "Resources", "Textures", Action::Page(Page::Packs)),
+            (Icon::Shaders, "Shaders", "Visuals", Action::Page(Page::Shaders)),
         ];
-        for (i, (label, value)) in rows.iter().enumerate() {
-            let ry = side_y + 46.0 + i as f32 * 34.0;
-            ui.text(Face::Regular, 11.0, sx + 18.0, ry, th.text_muted, label);
-            ui.text(
-                Face::Medium,
-                12.0,
-                sx + 18.0,
-                ry + 13.0,
-                th.text_primary,
-                &ui.fit_text(Face::Medium, 12.0, value, side_w - 36.0),
+        let cols = if stacked { 4 } else { 2 };
+        let gap = 8.0;
+        let card_y = sy + 48.0;
+        let card_h = if stacked {
+            (sh - 54.0).clamp(30.0, 46.0)
+        } else {
+            ((sh - 58.0) * 0.5 - gap * 0.5).clamp(34.0, 54.0)
+        };
+        let card_w = (sw - 32.0 - gap * (cols - 1) as f32) / cols as f32;
+        let compact_card = card_w < 118.0;
+        for (i, (icon, label, detail, action)) in quick.iter().enumerate() {
+            let col = i % cols;
+            let row = i / cols;
+            Self::nighty_quick_card(
+                ui,
+                &mut self.targets,
+                [
+                    sx + 16.0 + col as f32 * (card_w + gap),
+                    card_y + row as f32 * (card_h + gap),
+                    card_w,
+                    card_h,
+                ],
+                *icon,
+                label,
+                detail,
+                *action,
+                compact_card,
             );
         }
-        if side_h > 180.0 {
-            let by = side_y + side_h - 52.0;
-            Self::nighty_button(
-                ui,
-                &mut self.targets,
-                [sx + 16.0, by, (side_w - 36.0) * 0.5, 36.0],
-                "Account",
-                Action::Account,
-                false,
-            );
-            Self::nighty_button(
-                ui,
-                &mut self.targets,
-                [sx + 20.0 + (side_w - 36.0) * 0.5, by, (side_w - 36.0) * 0.5, 36.0],
-                "Skins",
-                Action::Page(Page::Skins),
-                false,
-            );
+        if !stacked {
+            let player = Self::nighty_clean(&self.catalog.config.name);
+            let session_y = card_y + 2.0 * (card_h + gap) + 4.0;
+            if session_y + 28.0 < sy + sh {
+                ui.text(
+                    Face::Regular,
+                    10.0,
+                    sx + 16.0,
+                    session_y,
+                    th.text_muted,
+                    "Player",
+                );
+                ui.text(
+                    Face::Medium,
+                    11.0,
+                    sx + 16.0,
+                    session_y + 12.0,
+                    th.text_primary,
+                    &ui.fit_text(Face::Medium, 11.0, &player, sw - 32.0),
+                );
+            }
         }
     }
 
@@ -8239,18 +8416,39 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
         let th = apex_client::ui_theme::active_theme();
         let page = self.catalog.page;
         let (title, subtitle, kind) = match page {
-            Page::Mods => ("Mods", "Browse add-ons and enable bundled entries", apex_client::content_files::Kind::Mods),
+            Page::Mods => ("Mods", "Download and enable supported mods", apex_client::content_files::Kind::Mods),
             Page::Packs => ("Resource packs", "Change textures and sounds", apex_client::content_files::Kind::Packs),
-            Page::Datapacks => ("Data packs", "Add world logic and content", apex_client::content_files::Kind::Datapacks),
+            Page::Datapacks => ("Data packs", "Download world logic and content", apex_client::content_files::Kind::Datapacks),
             Page::Shaders => ("Shaders", "Change the look of the world", apex_client::content_files::Kind::Shaders),
             _ => ("Installed", "Content stored on this device", apex_client::content_files::Kind::Mods),
         };
         ui.text(Face::SemiBold, 19.0, x, y, th.text_primary, title);
-        ui.text(Face::Regular, 11.5, x, y + 25.0, th.text_muted, subtitle);
+        ui.text(Face::Regular, 11.0, x, y + 22.0, th.text_muted, subtitle);
 
-        let toolbar_y = y + 48.0;
-        let search_w = (w * 0.46).max(120.0);
-        let field_rect = [x, toolbar_y, search_w, 38.0];
+        let tabs = [
+            (Page::Mods, "Mods"),
+            (Page::Datapacks, "Data packs"),
+            (Page::Packs, "Resources"),
+            (Page::Shaders, "Shaders"),
+        ];
+        let mut toolbar_y = y + 42.0;
+        if page != Page::Installed {
+            let tab_w = (w - 24.0) / tabs.len() as f32;
+            for (i, (tab_page, label)) in tabs.iter().enumerate() {
+                Self::nighty_tab(
+                    ui,
+                    &mut self.targets,
+                    [x + i as f32 * tab_w, y + 40.0, tab_w - 4.0, 28.0],
+                    label,
+                    Action::Page(*tab_page),
+                    page == *tab_page,
+                );
+            }
+            toolbar_y = y + 76.0;
+        }
+
+        let search_w = (w * 0.42).max(96.0);
+        let field_rect = [x, toolbar_y, search_w, 36.0];
         ui.rounded(
             field_rect[0],
             field_rect[1],
@@ -8260,7 +8458,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             color::with_alpha(th.surface_dim, Self::nighty_alpha(255)),
         );
         ui.border(field_rect[0], field_rect[1], field_rect[2], field_rect[3], 12.0, th.border);
-        ui.icon(Icon::Search, x + 10.0, toolbar_y + 10.0, 18.0, th.text_muted);
+        ui.icon(Icon::Search, x + 9.0, toolbar_y + 10.0, 16.0, th.text_muted);
         let query = Self::nighty_clean(if self.catalog.query.is_empty() {
             "Search projects"
         } else {
@@ -8268,22 +8466,23 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
         });
         ui.text(
             Face::Regular,
-            12.5,
-            x + 36.0,
+            12.0,
+            x + 30.0,
             toolbar_y + 10.0,
             if self.catalog.query.is_empty() { th.text_muted } else { th.text_primary },
-            &query,
+            &ui.fit_text(Face::Regular, 12.0, &query, (search_w - 38.0).max(8.0)),
         );
         if let Some(c) = ui.clip_rect(field_rect) {
             self.targets.push((c, Action::Field("search")));
         }
 
         let btn_x = x + search_w + 8.0;
-        let btn_w = ((w - search_w - 16.0) / 2.0).max(54.0);
+        let right_w = (w - search_w - 8.0).max(0.0);
+        let btn_w = right_w * 0.5;
         Self::nighty_button(
             ui,
             &mut self.targets,
-            [btn_x, toolbar_y, btn_w, 38.0],
+            [btn_x, toolbar_y, btn_w.max(40.0), 36.0],
             "Import",
             Action::Import(kind),
             false,
@@ -8291,37 +8490,49 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
         Self::nighty_button(
             ui,
             &mut self.targets,
-            [btn_x + btn_w + 8.0, toolbar_y, (w - search_w - btn_w - 24.0).max(0.0), 38.0],
+            [btn_x + btn_w + 6.0, toolbar_y, (right_w - btn_w - 6.0).max(40.0), 36.0],
             "Folder",
             Action::OpenFolder(kind),
             false,
         );
 
-        let source_y = toolbar_y + 46.0;
-        let source_w = (w - 8.0) * 0.5;
+        let source_y = toolbar_y + 42.0;
         if page != Page::Installed {
-            let origin_a = crate::shader_catalog::Origin::Apex;
-            let origin_b = crate::shader_catalog::Origin::Modrinth;
-            let action_a = if page == Page::Shaders {
-                Action::ShaderSource(origin_a)
+            if page == Page::Mods || page == Page::Shaders {
+                let origin_a = crate::shader_catalog::Origin::Apex;
+                let origin_b = crate::shader_catalog::Origin::Modrinth;
+                let action_a = if page == Page::Shaders {
+                    Action::ShaderSource(origin_a)
+                } else {
+                    Action::ModSource(origin_a)
+                };
+                let action_b = if page == Page::Shaders {
+                    Action::ShaderSource(origin_b)
+                } else {
+                    Action::ModSource(origin_b)
+                };
+                let selected_a = if page == Page::Shaders {
+                    self.catalog.config.shader_source == origin_a
+                } else {
+                    self.catalog.config.mod_source == origin_a
+                };
+                Self::nighty_button(ui, &mut self.targets, [x, source_y, (w - 8.0) * 0.5, 30.0], "Nighty List", action_a, selected_a);
+                Self::nighty_button(ui, &mut self.targets, [x + (w - 8.0) * 0.5 + 8.0, source_y, (w - 8.0) * 0.5, 30.0], "Modrinth", action_b, !selected_a);
             } else {
-                Action::ModSource(origin_a)
-            };
-            let action_b = if page == Page::Shaders {
-                Action::ShaderSource(origin_b)
-            } else {
-                Action::ModSource(origin_b)
-            };
-            let selected_a = if page == Page::Shaders {
-                self.catalog.config.shader_source == origin_a
-            } else {
-                self.catalog.config.mod_source == origin_a
-            };
-            Self::nighty_button(ui, &mut self.targets, [x, source_y, source_w, 32.0], "Nighty List", action_a, selected_a);
-            Self::nighty_button(ui, &mut self.targets, [x + source_w + 8.0, source_y, (w - source_w - 8.0).max(0.0), 32.0], "Modrinth", action_b, !selected_a);
+                Self::nighty_pill(ui, [x, source_y, 112.0, 24.0], "MODRINTH DOWNLOADS", false);
+            }
         }
 
-        let list_y = source_y + (if page == Page::Installed { 8.0 } else { 42.0 });
+        let mut list_y = source_y + (if page == Page::Installed { -34.0 } else { 36.0 });
+        if matches!(page, Page::Mods | Page::Datapacks) {
+            let warning_y = source_y + 34.0;
+            Self::nighty_warning(
+                ui,
+                [x, warning_y, w, 34.0],
+                "Mods and data packs not downloaded from Nighty will not work. Use Import or Download here.",
+            );
+            list_y = warning_y + 40.0;
+        }
         let list_rect = [x, list_y, w, (y + h - list_y).max(20.0)];
         Self::nighty_panel(ui, list_rect, false);
         ui.set_clip(Some(list_rect));
@@ -8348,7 +8559,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
             }
             self.list_view = Some([list_y, list_y + list_rect[3], total]);
         } else {
-            let stride = 58.0;
+            let stride = 62.0;
             let scroll = self.catalog.scroll.max(0.0);
             let visible = (list_rect[3] / stride).ceil() as usize + 1;
             let total = self.catalog.results.len() as f32 * stride;
@@ -8358,14 +8569,31 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
                     continue;
                 }
                 let rect = [Self::list_x(list_rect), row_y, Self::rect_w(list_rect) - 16.0, stride - 6.0];
+                let install_w = 66.0;
+                let text_w = (rect[2] - install_w - 22.0).max(40.0);
+                let icon = match project.kind {
+                    crate::browser::Kind::Mod => Icon::Mods,
+                    crate::browser::Kind::DataPack => Icon::FileText,
+                    crate::browser::Kind::Shader => Icon::Shaders,
+                    _ => Icon::Packs,
+                };
                 ui.rounded(rect[0], rect[1], rect[2], rect[3], 12.0, color::with_alpha(th.surface_dim, Self::nighty_alpha(255)));
-                ui.text(Face::Medium, 12.5, rect[0] + 10.0, rect[1] + 5.0, th.text_primary, &Self::nighty_clean(&project.title));
-                ui.text(Face::Regular, 10.5, rect[0] + 10.0, rect[1] + 23.0, th.text_muted, &Self::nighty_clean(&project.summary));
-                let meta = format!("{} · {}", project.author, format_downloads(project.downloads));
-                ui.text(Face::Regular, 10.0, rect[0] + 10.0, rect[1] + 39.0, th.text_muted, &Self::nighty_clean(&meta));
+                ui.icon(icon, rect[0] + 9.0, rect[1] + 12.0, 16.0, th.accent);
+                ui.text(Face::Medium, 12.0, rect[0] + 32.0, rect[1] + 5.0, th.text_primary, &Self::nighty_clean(&ui.fit_text(Face::Medium, 12.0, &project.title, text_w)));
+                ui.text(Face::Regular, 10.0, rect[0] + 32.0, rect[1] + 22.0, th.text_muted, &Self::nighty_clean(&ui.fit_text(Face::Regular, 10.0, &project.summary, text_w)));
+                let meta = format!("{} · {} · {}", source_label(project.source), project.author, format_downloads(project.downloads));
+                ui.text(Face::Regular, 9.5, rect[0] + 32.0, rect[1] + 39.0, th.text_muted, &Self::nighty_clean(&ui.fit_text(Face::Regular, 9.5, &meta, text_w)));
                 if let Some(c) = ui.clip_rect(rect) {
                     self.list_targets.push((c, Action::OpenProject(i)));
                 }
+                Self::nighty_button(
+                    ui,
+                    &mut self.targets,
+                    [rect[0] + rect[2] - install_w - 8.0, rect[1] + (rect[3] - 28.0) * 0.5, install_w, 28.0],
+                    "Install",
+                    Action::Install(i),
+                    true,
+                );
             }
             self.list_view = Some([list_y, list_y + list_rect[3], total]);
         }
@@ -8450,7 +8678,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
     ) {
         let th = apex_client::ui_theme::active_theme();
         ui.text(Face::SemiBold, 19.0, x, y, th.text_primary, "Settings");
-        ui.text(Face::Regular, 11.5, x, y + 25.0, th.text_muted, "Tune the launcher and the game session.");
+        ui.text(Face::Regular, 11.5, x, y + 25.0, th.text_muted, "Rust Edition · no Java runtime · tune the game session.");
 
         let grid_y = y + 48.0;
         let cols = if w > 280.0 { 2 } else { 1 };
@@ -8528,7 +8756,7 @@ fn draw_live_video_background(ui: &mut Ui<'_>, w: f32, h: f32, th: &apex_client:
                 th.accent,
             );
         } else if w > 520.0 {
-            ui.text(Face::Regular, 10.5, x + w - 92.0, y + (h - 15.0) * 0.5, th.text_muted, "Local files");
+            ui.text(Face::Regular, 10.5, x + w - 92.0, y + (h - 15.0) * 0.5, th.text_muted, "Rust · no Java");
         }
     }
 

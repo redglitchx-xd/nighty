@@ -292,7 +292,7 @@ pub extern "system" fn document_result(
     };
     if pending.kind == Kind::Mods {
         notice(
-            "External mods are disabled in Nighty Alpha. Only the four built-in mods are supported.",
+            "Mods copied from outside Nighty will not work. Use the Mods page to download supported content.",
             false,
         );
         return;

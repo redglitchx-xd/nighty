@@ -661,6 +661,41 @@ class LauncherOverhaulTests(unittest.TestCase):
         self.assertIn("ui.finish();", shell)
         self.assertLess(shell.index("ui.finish();"), shell.index("if !r.render("))
 
+    def test_nighty_combined_ui_and_download_contract(self):
+        pages = (ROOT / "crates/apex-client/src/android/launcher_pages.rs").read_text(
+            encoding="utf-8"
+        )
+        catalog = (ROOT / "crates/apex-client/src/android/catalog.rs").read_text(
+            encoding="utf-8"
+        )
+        strings = (ROOT / "packaging/android/res/values/strings.xml").read_text(
+            encoding="utf-8"
+        )
+        gradle = (ROOT / "packaging/android/build.gradle").read_text(encoding="utf-8")
+        launcher = (ROOT / "crates/apex-client/src/android/launcher.rs").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn('"Nighty"', pages)
+        self.assertIn('"RUST EDITION"', pages)
+        self.assertIn("(Page::Datapacks, Icon::FileText)", pages)
+        self.assertIn('"Quick setup"', pages)
+        self.assertIn("Action::Install(i)", pages)
+        self.assertIn(
+            "Mods and data packs not downloaded from Nighty will not work.",
+            pages,
+        )
+        self.assertIn("Rust · no Java", pages)
+
+        self.assertNotIn("source_only_mod", catalog)
+        self.assertNotIn("External mods are disabled", catalog)
+        self.assertIn("select Install to download", catalog)
+        self.assertIn("install_modrinth_jar_fallback", catalog)
+
+        self.assertIn('<string name="app_name">Nighty</string>', strings)
+        self.assertIn("versionName 'Nighty Rust Edition'", gradle)
+        self.assertIn('with_title("Nighty")', launcher)
+
 
 if __name__ == "__main__":
 
